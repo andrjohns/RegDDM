@@ -123,16 +123,16 @@ generate_model = function(
     }
 
     if(missing_info[[c_name]][['n_mis']] == 0){
-      add_script("  ${data_type} ${c_name}[N];")
+      add_script("  array[N] ${data_type} ${c_name};")
       next
     }
-    add_script("  ${data_type} ${c_name}_obs[N_obs_${c_name}];")
-    add_script("  int<lower = 0> ii_obs_${c_name}[N_obs_${c_name}];")
+    add_script("  array[N_obs_${c_name}] ${data_type} ${c_name}_obs;")
+    add_script("  array[N_obs_${c_name}] int<lower = 0> ii_obs_${c_name};")
     if(missing_info[[c_name]][['n_mis']] == 1){
       add_script("  int<lower = 0> ii_mis_${c_name};")
     }
     else{
-      add_script("  int<lower = 0> ii_mis_${c_name}[N_mis_${c_name}];")
+      add_script("  array[N_mis_${c_name}] int<lower = 0> ii_mis_${c_name};")
     }
   }
 
@@ -147,9 +147,9 @@ generate_model = function(
   # for response, response time and subject id of each trial
   add_script("  ")
   add_script("  // response, response time and subject id of each trial")
-  add_script("  int response[n];")
-  add_script("  real<lower = 0> rt[n]; ")
-  add_script("  int id[n];")
+  add_script("  array[n] int response;")
+  add_script("  array[n] real<lower = 0> rt; ")
+  add_script("  array[n] int id;")
 
 
   add_script("}")
@@ -195,7 +195,7 @@ generate_model = function(
     tmp_term = c("0", tmp_term) # this is for intercept
     for(predictor in tmp_term){
       predictor = replace_colon(predictor)
-      add_script("  real ${param}_${predictor}[N];")
+      add_script("  array[N] real ${param}_${predictor};")
       if(!is.na(primary_outcome) && paste0(param, "_", predictor) == primary_outcome){
         next
       }
@@ -216,7 +216,7 @@ generate_model = function(
       add_script("  ${data_type} ${c_name}_mis;")
     }
     else{
-      add_script("  ${data_type} ${c_name}_mis[N_mis_${c_name}];")
+      add_script("  array[N_mis_${c_name}] ${data_type} ${c_name}_mis;")
     }
   }
 
@@ -236,7 +236,7 @@ generate_model = function(
       next
     }
     data_type = "real"
-    add_script("  ${data_type} ${c_name}[N];")
+    add_script("  array[N] ${data_type} ${c_name};")
     add_script("  ${c_name}[ii_obs_${c_name}] = ${c_name}_obs;")
     add_script("  ${c_name}[ii_mis_${c_name}] = ${c_name}_mis;")
   }
@@ -303,10 +303,10 @@ generate_model = function(
   # ddm part of the model
   add_script("  ")
   add_script("  // ddm parameter for each trial")
-  add_script("  real a[n];")
-  add_script("  real z[n];")
-  add_script("  real t[n];")
-  add_script("  real v[n];")
+  add_script("  array[n] real a;")
+  add_script("  array[n] real z;")
+  add_script("  array[n] real t;")
+  add_script("  array[n] real v;")
 
   add_script("  ")
   add_script("  // model RT for each trial using WFPT distribution")
@@ -339,7 +339,7 @@ generate_model = function(
   if(!is.na(primary_outcome)){
     add_script("  ")
     add_script("  // generalized linear regression part of the model")
-    add_script("  real eta[N]; // linear predictor")
+    add_script("  array[N] real eta; // linear predictor")
     add_script("  for(i in 1:N){")
     tmp_term = attr(terms(model[["y"]]), "term.labels")
     str = "    eta[i] = beta_0"
